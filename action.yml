@@ -74,7 +74,7 @@ runs:
     if: ${{ runner.os == 'Windows' && runner.arch == 'ARM64' }}
   - uses: ConorMacBride/install-package@v1
     with:
-      apt: neofetch fish
+      apt: fastfetch fish
     if: ${{ runner.os == 'Linux' }}
   - uses: ConorMacBride/install-package@v1
     with:
@@ -82,10 +82,6 @@ runs:
     if: ${{ runner.os == 'macOS' }}
   - run: fastfetch
     shell: ${{ runner.os == 'Windows' && 'msys2 {0}' || 'bash' }}
-    if: ${{ runner.os == 'Windows' || runner.os == 'macOS' }}
-  - run: neofetch
-    shell: bash
-    if: ${{ runner.os == 'Linux' }}
 
 
   - name: Setup FFmpeg
