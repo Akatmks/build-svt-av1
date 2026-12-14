@@ -1,7 +1,7 @@
 #!/usr/bin/env fish
 
 
-argparse "os=" "arch=" "static=" "shared=" "pgo-parameters=" "base-arch-only=" "dovi-hdr10plus=" "ffms2=" "cmakeflags=" "cflags-profiling=" "ldflags-profiling=" "cflags-final=" "ldflags-final=" -- $argv
+argparse "os=" "arch=" "static=" "shared=" "pgo-parameters=" "base-arch-only=" "dovi-hdr10plus=" "ffms2=" "webm=" "cmakeflags=" "cflags-profiling=" "ldflags-profiling=" "cflags-final=" "ldflags-final=" -- $argv
 or return $status
 
 set -g os $_flag_os
@@ -12,6 +12,7 @@ eval set -g flag_pgo_parameters $_flag_pgo_parameters
 set -g flag_base_arch_only $_flag_base_arch_only
 set -g flag_dovi_hdr10plus $_flag_dovi_hdr10plus
 set -g flag_ffms2 $_flag_ffms2
+set -g flag_webm $_flag_webm
 eval set -g flag_cmakeflags $_flag_cmakeflags
 eval set -g flag_cflags_profiling $_flag_cflags_profiling
 eval set -g flag_ldflags_profiling $_flag_ldflags_profiling
@@ -27,6 +28,7 @@ echo flag_pgo_parameters: $flag_pgo_parameters
 echo flag_base_arch_only: $flag_base_arch_only
 echo flag_dovi_hdr10plus: $flag_dovi_hdr10plus
 echo flag_ffms2: $flag_ffms2
+echo flag_webm: $flag_webm
 echo flag_cmakeflags: $flag_cmakeflags
 echo flag_cflags_profiling: $flag_cflags_profiling
 echo flag_ldflags_profiling: $flag_ldflags_profiling
@@ -111,6 +113,14 @@ function parameters_base
             set -g -a cflags -DHAVE_FFMS2=1
             set -g -a cflags (pkg-config --cflags ffms2)
             set -g -a ldflags (pkg-config --libs ffms2)
+        end
+    end
+
+    # webm
+    if test $flag_webm != "false"
+        set -g -a cmake_command -DUSE_WEBM_IO=ON
+        if test $os = "Windows"
+            set -g -a cmake_command -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
         end
     end
 

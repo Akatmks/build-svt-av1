@@ -69,8 +69,10 @@ Make sure you check the Maintainence section at the end.
     # Default: "false"
     ffms2: "false"
 
+    # Build WEBM support into the app
+    webm: "false"
+
     # Additional cmake parameters for building.
-    # As an example, you can add `-DUSE_WEBM_IO=ON` when building SVT-AV1-Essential.
     # Default: ""
     cmakeflags: ""
 
