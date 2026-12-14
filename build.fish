@@ -311,9 +311,11 @@ function pgo_build
             else
                 set -f output_directory BuildAction/$argv[1]/$static/$ffms2
             end
-            mkdir -p (path dirname $output_directory)
-            and mv Bin/Release $output_directory
+            mkdir -p $output_directory
+            and cp Bin/Release/* $output_directory
             or return $status
+
+            rm Bin/Release/*
         end
         echo "[build-svt-av1] Result $static $argv[1]"
         find BuildAction/$argv[1]/$static -type f
