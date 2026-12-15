@@ -242,47 +242,42 @@ runs:
       cmake --fresh -B zlib_build -G Ninja -DZLIB_BUILD_SHARED=OFF -DZLIB_BUILD_STATIC=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DCMAKE_C_FLAGS_RELEASE="-flto -O3 -DNDEBUG ${ARCH_CFLAGS}" -DCMAKE_INSTALL_PREFIX="$(pwd)/../../install"
       cmake --build zlib_build
       cmake --install zlib_build
+      sed -i 's|^Libs:.*|Libs: ${libdir}/zs.lib|' ../../install/lib/pkgconfig/zlib.pc
       cd ..
       
       git clone --depth 1 https://code.videolan.org/videolan/dav1d.git
       cd dav1d
       meson setup build --prefix="$(pwd)/../../install" --default-library=static --buildtype=release -Db_vscrt=mt -Db_lto=true -Doptimization=3 -Denable_tools=false -Denable_examples=false -Dc_args="-DNDEBUG ${ARCH_CFLAGS}" -Dc_link_args="-fuse-ld=lld"
       meson install -C build
-      mv ../../install/lib/libdav1d.a ../../install/lib/dav1d.lib || true
+      sed -i 's|^Libs:.*|Libs: ${libdir}/libdav1d.a|' ../../install/lib/pkgconfig/dav1d.pc
       cd ..
       
-      git clone --depth 1 -b n8.1.2 https://github.com/FFmpeg/FFmpeg.git
+      git clone --depth 1 -b n9.1 https://github.com/FFmpeg/FFmpeg.git
       cd FFmpeg
       export PKG_CONFIG_PATH="$(pwd)/../../install/lib/pkgconfig:$PKG_CONFIG_PATH"
-      sed -i 's/if test "$cc_type" = "clang"; then/if true; then/' configure
-      sed -i 's/test "$cc_type" != "$ld_type" && die "LTO requires same compiler and linker"/true/' configure
-      sed -i 's/echo zlib.lib ;;/echo zs.lib ;;/' configure
-      sed -i 's|gsub(/\\\\/, "/");|gsub(/\\\\\\\\/, "/");|' configure
-      sed -i 's|$(Q)echo $^ > $@.objs|$(file >$@.objs,$^)|' ffbuild/library.mak
       
       export INCLUDE="$(cygpath -m "$(pwd)/../../install/include");$INCLUDE"
       export LIB="$(cygpath -m "$(pwd)/../../install/lib");$LIB"
       
       ./configure \
           --prefix="$(pwd)/../../install" \
-          --cc="clang-cl" \
-          --cxx="clang-cl" \
-          --as="clang-cl" \
-          --ld="lld-link" \
+          --target-os="win32" \
+          --cc="clang" \
+          --cxx="clang++" \
           --ar="llvm-ar" \
           --ranlib="llvm-ranlib" \
           --nm="llvm-nm" \
           --strip="llvm-strip" \
-          --toolchain="msvc" \
           --enable-lto="full" \
-          --extra-cflags="-flto -DNDEBUG ${ARCH_CFLAGS} /clang:-O3" \
-          --extra-libs="dav1d.lib zs.lib" \
+          --extra-cflags="-flto=full -DNDEBUG ${ARCH_CFLAGS} -O3 -fms-runtime-lib=static" \
+          --extra-cxxflags="-flto=full -DNDEBUG ${ARCH_CFLAGS} -O3 -fms-runtime-lib=static" \
+          --extra-ldflags="-fuse-ld=lld" \
           --disable-shared \
           --enable-static \
           --pkg-config-flags="--static" \
           --disable-programs --disable-doc --disable-network --disable-autodetect \
           --disable-debug --disable-encoders --disable-muxers --disable-filters \
-          --disable-avfilter --disable-devices --disable-hwaccels \
+          --disable-avfilter --disable-avdevice --disable-devices --disable-hwaccels \
           --enable-libdav1d --enable-zlib || (cat ffbuild/config.log; exit 1)
       make -j$(nproc)
       make install
