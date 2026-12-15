@@ -249,7 +249,7 @@ runs:
       cd dav1d
       meson setup build --prefix="$(pwd)/../../install" --default-library=static --buildtype=release -Db_vscrt=mt -Db_lto=true -Doptimization=3 -Denable_tools=false -Denable_examples=false -Dc_args="-DNDEBUG ${ARCH_CFLAGS}" -Dc_link_args="-fuse-ld=lld"
       meson install -C build
-      sed -i 's|^Libs:.*|Libs: ${libdir}/libdav1d.a|' ../../install/lib/pkgconfig/dav1d.pc
+      mv ../../install/lib/libdav1d.a ../../install/lib/dav1d.lib || true
       cd ..
       
       git clone --depth 1 -b n9.1 https://github.com/FFmpeg/FFmpeg.git
