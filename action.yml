@@ -280,7 +280,7 @@ runs:
           --disable-avfilter --disable-avdevice --disable-devices --disable-hwaccels \
           --enable-libdav1d --enable-zlib || (cat ffbuild/config.log; exit 1)
       make -j$(nproc)
-      make install
+      make install V=1
       cd ..
       
       for pc in ../install/lib/pkgconfig/*.pc; do
