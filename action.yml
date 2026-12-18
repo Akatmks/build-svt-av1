@@ -118,14 +118,32 @@ runs:
 
   - uses: ilammy/setup-nasm@v1
     if: ${{ runner.arch == 'X64' }}
-  - id: install-latest-llvm
-    uses: ZhongRuoyu/setup-llvm@v0
-    continue-on-error: true
-    if: ${{ runner.os == 'Windows' || runner.os == 'Linux' }}
   - uses: ZhongRuoyu/setup-llvm@v0
-    with:
-      llvm-version: 22
-    if: ${{ (runner.os == 'Windows' || runner.os == 'Linux') && steps.install-latest-llvm.outcome == 'failure' }}
+    if: ${{ runner.os == 'Linux' }}
+  - name: Setup LLVM 23.1.7
+    shell: pwsh
+    if: ${{ runner.os == 'Windows' }}
+    run: |
+      $version = "23.1.7"
+      $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "aarch64" } else { "x86_64" }
+      $archiveBasename = "clang+llvm-$version-$arch-pc-windows-msvc"
+      $target = "$env:LOCALAPPDATA\Programs\llvm-$version"
+      New-Item -ItemType Directory -Force -Path $target | Out-Null
+      $ProgressPreference = "SilentlyContinue"
+      Invoke-WebRequest "https://github.com/llvm/llvm-project/releases/download/llvmorg-$version/$archiveBasename.tar.xz" -OutFile "$target\$archiveBasename.tar.xz"
+      Push-Location $target
+      unxz "$archiveBasename.tar.xz"
+      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      tar -xf "$archiveBasename.tar"
+      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      Remove-Item -Force "$archiveBasename.tar"
+      Get-ChildItem -Force $archiveBasename | Move-Item -Force -Destination $target
+      Pop-Location
+      $(
+        Write-Output "$target\bin"
+        Get-Content $env:GITHUB_PATH -Raw
+      ) | Set-Content $env:GITHUB_PATH
+      Add-Content $env:GITHUB_ENV "LLVM_PATH=$target"
   # Remeber to check latest Homebrew LLVM weirdness
   - run: brew install llvm lld
     shell: bash
